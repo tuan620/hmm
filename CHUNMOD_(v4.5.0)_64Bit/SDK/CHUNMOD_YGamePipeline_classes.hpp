@@ -1,0 +1,41 @@
+#pragma once
+
+// PUBG MOBILE (4.5.0) SDKGen by CHUNMOD
+namespace SDK
+{
+//---------------------------------------------------------------------------
+//Classes
+//---------------------------------------------------------------------------
+
+// Class YGamePipeline.YGamePipelineHelper
+// 0x0028 (0x0050 - 0x0028)
+class UYGamePipelineHelper : public UObject
+{
+public:
+	struct FScriptMulticastDelegate                    PipeDataRevMsg;                                           // 0x0028(0x0010) (ZeroConstructor, InstancedReference, BlueprintAssignable)
+	struct FScriptMulticastDelegate                    PipeDataRevMsgT;                                          // 0x0038(0x0010) (ZeroConstructor, InstancedReference, BlueprintAssignable)
+	unsigned char                                      UnknownData00[0x8];                                       // 0x0048(0x0008) MISSED OFFSET
+
+	static UClass* StaticClass()
+	{
+        static UClass *pStaticClass = 0;
+        if (!pStaticClass)
+            pStaticClass = UObject::FindClass("Class YGamePipeline.YGamePipelineHelper");
+		return pStaticClass;
+	}
+
+
+	static bool SendDataWithKey(const struct FString& MsgKey, TArray<unsigned char> Data);
+	static bool SendData(const struct FString& MsgInfo);
+	static void Release();
+	static bool RecvdDataWithKeyTest(const struct FString& MsgKey);
+	static bool RecvDataTest(const struct FString& MsgInfo);
+	static void Log(const struct FString& LogInfo);
+	static bool IsConnected();
+	static bool Init();
+	static class UYGamePipelineHelper* Get();
+};
+
+
+}
+

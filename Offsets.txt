@@ -1,0 +1,4 @@
+gname = 0x10E26B660
+uobject = 0x10A3B9060
+processevent = 76
+GetDefaltObject = 111

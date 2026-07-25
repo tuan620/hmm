@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuan gửi Linh — đọc nha</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,600&family=Playfair+Display:ital,wght@1,400;1,700&family=Caveat:wght@400;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0c0c14;
+      --card:     #13131f;
+      --border:   rgba(255,255,255,0.06);
+      --rose:     #e8768a;
+      --rose-dim: rgba(232,118,138,0.18);
+      --lavender: #b09fd8;
+      --text:     #e8e0f0;
+      --muted:    #7a7090;
+      --muted2:   #5a5068;
+    }
+
+    html, body { height: 100%; overflow-x: hidden; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Starfield ── */
+    #stars {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+    }
+    .star {
+      position: absolute; background: #fff; border-radius: 50%;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.05; }
+      to   { opacity: 0.55; }
+    }
+
+    /* ── Ambient glow blobs ── */
+    .glow-blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(80px); pointer-events: none; z-index: 0; opacity: 0.18;
+    }
+    #blob1 { width:320px; height:320px; background:#8b5cf6; top:-80px; left:-60px; }
+    #blob2 { width:260px; height:260px; background:#e8768a; bottom:-60px; right:-40px; }
+
+    /* ── INTRO SCENE ── */
+    #scene-intro {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1.4rem;
+      background: var(--bg);
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #scene-intro.out { opacity: 0; visibility: hidden; }
+
+    .intro-petal { font-size: 2.6rem; animation: sway 3s ease-in-out infinite; }
+    @keyframes sway {
+      0%,100% { transform: rotate(-6deg) translateY(0); }
+      50%      { transform: rotate(6deg) translateY(-8px); }
+    }
+
+    .intro-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.9rem;
+      color: var(--text); text-align: center; line-height: 1.4;
+    }
+
+    .intro-sub {
+      font-size: 0.85rem; color: var(--muted);
+      text-align: center; max-width: 260px; line-height: 1.7;
+    }
+
+    .btn-open {
+      margin-top: 0.4rem;
+      padding: 0.8rem 2rem;
+      background: transparent;
+      border: 1px solid rgba(232,118,138,0.5);
+      border-radius: 999px; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.9rem; font-weight: 400;
+      color: var(--rose);
+      letter-spacing: 0.08em;
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+    }
+    .btn-open:hover {
+      background: var(--rose-dim);
+      color: #fff; transform: translateY(-2px);
+    }
+
+    /* ── MAIN SCENE ── */
+    #scene-main {
+      position: relative; z-index: 5;
+      display: none; min-height: 100vh;
+      padding: 4rem 1.2rem 6rem;
+      flex-direction: column; align-items: center; gap: 1.8rem;
+    }
+    #scene-main.visible { display: flex; }
+
+    .wrap {
+      max-width: 580px; width: 100%;
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    #scene-main.visible .wrap {
+      opacity: 1; transform: translateY(0);
+    }
+
+    /* ── Date stamp ── */
+    .datestamp {
+      font-size: 0.72rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted2);
+      text-align: center; margin-bottom: 2.4rem;
+    }
+    .datestamp span { color: var(--muted); }
+
+    /* ── Letter card ── */
+    .letter {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 3rem 2.8rem 3.4rem;
+      position: relative;
+      box-shadow: 0 24px 72px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    /* top accent line */
+    .letter::before {
+      content: '';
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--rose), transparent);
+      border-radius: 999px;
+    }
+
+    .letter-to {
+      font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--rose); margin-bottom: 1.6rem;
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .letter-to::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(232,118,138,0.25), transparent);
+    }
+
+    .letter-body {
+      font-size: 1rem; line-height: 2;
+      color: #cac0de;
+      white-space: pre-line;
+    }
+
+    .letter-body .name-highlight {
+      color: var(--text); font-weight: 600;
+    }
+
+    .letter-body .confession {
+      display: block;
+      margin: 1.2rem 0;
+      padding: 1rem 1.4rem;
+      background: rgba(232,118,138,0.07);
+      border-left: 2px solid var(--rose);
+      border-radius: 0 10px 10px 0;
+      color: var(--text);
+      font-style: italic;
+      line-height: 1.8;
+    }
+
+    .letter-body .soft {
+      color: var(--muted); font-size: 0.88rem;
+    }
+
+    /* divider */
+    .divider {
+      display: flex; align-items: center; gap: 0.9rem;
+      margin: 1.8rem 0;
+    }
+    .divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+    .divider-icon { font-size: 0.9rem; color: var(--muted2); }
+
+    .letter-sign {
+      margin-top: 2rem;
+      display: flex; align-items: flex-end; justify-content: flex-end;
+      gap: 0.6rem;
+    }
+    .sign-text {
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem; color: var(--lavender);
+      line-height: 1.2;
+      text-align: right;
+    }
+    .sign-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--rose); margin-bottom: 4px; flex-shrink: 0;
+    }
+
+    /* ── Reply section ── */
+    .reply-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2rem 2.4rem 2.4rem;
+    }
+
+    .reply-label {
+      font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .reply-label::before {
+      content: ''; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--rose); flex-shrink: 0;
+      box-shadow: 0 0 8px var(--rose);
+    }
+
+    .reply-textarea {
+      width: 100%; min-height: 110px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.92rem; line-height: 1.7;
+      color: var(--text); resize: vertical;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .reply-textarea:focus {
+      border-color: rgba(232,118,138,0.35);
+    }
+    .reply-textarea::placeholder { color: var(--muted2); }
+
+    .reply-btn {
+      margin-top: 0.9rem;
+      padding: 0.7rem 1.8rem;
+      background: transparent;
+      border: 1px solid rgba(232,118,138,0.4);
+      border-radius: 999px; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.85rem; color: var(--rose);
+      letter-spacing: 0.06em;
+      transition: background 0.2s, transform 0.15s;
+      float: right;
+    }
+    .reply-btn:hover { background: var(--rose-dim); transform: translateY(-1px); }
+    .reply-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .reply-status {
+      margin-top: 0.7rem;
+      font-size: 0.8rem; color: var(--muted);
+      clear: both; padding-top: 0.4rem;
+      min-height: 1.2rem;
+    }
+    .reply-status.ok { color: #6ee7b7; }
+    .reply-status.err { color: #f87171; }
+
+    /* ── Received reply display (shown to sender) ── */
+    #received-panel {
+      background: var(--card);
+      border: 1px solid rgba(110,231,183,0.15);
+      border-radius: 18px;
+      padding: 1.6rem 2rem;
+      display: none;
+    }
+    #received-panel.visible { display: block; }
+
+    .received-label {
+      font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #6ee7b7; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .received-label::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: #6ee7b7; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .received-text {
+      font-size: 1rem; line-height: 1.85;
+      color: var(--text); white-space: pre-wrap;
+    }
+
+    .received-time {
+      margin-top: 0.8rem;
+      font-size: 0.75rem; color: var(--muted2); text-align: right;
+    }
+
+    /* ── Từng tin nhắn trong panel ── */
+    .reply-bubble {
+      padding: 1rem 1.2rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      margin-bottom: 0.9rem;
+    }
+    .reply-bubble:last-child { margin-bottom: 0; }
+    .reply-bubble-num {
+      font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted2); margin-bottom: 0.45rem;
+    }
+    .reply-bubble-text {
+      font-size: 1rem; line-height: 1.85;
+      color: var(--text); white-space: pre-wrap;
+    }
+    .reply-bubble-time {
+      margin-top: 0.5rem;
+      font-size: 0.73rem; color: var(--muted2); text-align: right;
+    }
+
+    /* ── Petal floaters ── */
+    .petal-wrap {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+    }
+    .petal {
+      position: absolute; top: -30px; font-size: 1rem;
+      animation: petalFall linear infinite;
+      opacity: 0;
+    }
+    @keyframes petalFall {
+      0%   { opacity: 0; transform: translateY(0) rotate(0deg) translateX(0); }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(110vh) rotate(360deg) translateX(30px); }
+    }
+
+    /* ── Music button ── */
+    #music-btn {
+      position: fixed;
+      bottom: 1.6rem; right: 1.6rem;
+      z-index: 50;
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: rgba(19,19,31,0.85);
+      border: 1px solid rgba(232,118,138,0.35);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    #music-btn:hover {
+      border-color: rgba(232,118,138,0.7);
+      transform: scale(1.08);
+      box-shadow: 0 4px 24px rgba(232,118,138,0.25);
+    }
+    #music-btn svg { width: 18px; height: 18px; fill: var(--rose); flex-shrink: 0; }
+
+    /* vòng xoay khi đang phát */
+    #music-btn.playing {
+      border-color: rgba(232,118,138,0.6);
+      box-shadow: 0 0 0 0 rgba(232,118,138,0.4);
+      animation: musicPulse 2s ease-out infinite;
+    }
+    @keyframes musicPulse {
+      0%   { box-shadow: 0 0 0 0   rgba(232,118,138,0.4); }
+      70%  { box-shadow: 0 0 0 10px rgba(232,118,138,0); }
+      100% { box-shadow: 0 0 0 0   rgba(232,118,138,0); }
+    }
+
+    /* note nổi lên khi đang phát */
+    .music-note {
+      position: fixed;
+      bottom: 3.2rem; right: 2rem;
+      font-size: 0.95rem;
+      pointer-events: none; z-index: 49;
+      opacity: 0;
+      animation: noteFloat 2.4s ease-out forwards;
+    }
+    @keyframes noteFloat {
+      0%   { opacity: 0;   transform: translateY(0)    scale(0.8); }
+      20%  { opacity: 0.9; transform: translateY(-8px)  scale(1); }
+      100% { opacity: 0;   transform: translateY(-48px) scale(0.7); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 520px) {
+      .letter { padding: 2rem 1.5rem 2.4rem; }
+      .reply-section { padding: 1.4rem 1.5rem 1.8rem; }
+      .datestamp { margin-bottom: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="glow-blob" id="blob1"></div>
+<div class="glow-blob" id="blob2"></div>
+<div class="petal-wrap" id="petal-wrap"></div>
+
+<!-- Audio -->
+<audio id="bg-music" loop preload="auto">
+  <source src="music/nhac.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Nút nhạc góc phải -->
+<button id="music-btn" title="Bật / tắt nhạc" aria-label="Bật tắt nhạc">
+  <!-- icon play mặc định -->
+  <svg id="icon-play" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5v14l11-7z"/></svg>
+  <!-- icon pause (ẩn) -->
+  <svg id="icon-pause" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+</button>
+
+<!-- ══════════════════════════════
+     INTRO
+══════════════════════════════ -->
+<div id="scene-intro">
+  <div class="intro-petal">🌸</div>
+  <div class="intro-title">Linh ơi,<br>có thứ này Tuan muốn nói…</div>
+  <p class="intro-sub">Hơi gượng gạo thật — nhưng Tuan quyết định không giữ lại nữa.</p>
+  <button class="btn-open" id="btnOpen">Đọc thử nha ✦</button>
+</div>
+
+<!-- ══════════════════════════════
+     MAIN
+══════════════════════════════ -->
+<div id="scene-main">
+  <div class="wrap">
+
+    <div class="datestamp">Tuổi mới — <span id="today-date"></span></div>
+
+    <!-- Thư -->
+    <div class="letter">
+      <div class="letter-to">Gửi Linh</div>
+
+      <div class="letter-body">
+<span class="name-highlight">Linh ơi,</span>
+
+Hôm nay Linh cũng biết rồi đó — Tuan vừa lớn hơn một tuổi.
+
+Và Tuan nghĩ, tuổi mới cũng là lúc để sửa lại những thiếu sót, để trân trọng hơn những gì đang có. Sau một màn độc thoại nội tâm dài 99 trang trong đầu, Tuan quyết định nói thẳng ra — vì nói rồi dù sao cũng không hối tiếc bằng giữ im.
+
+<div class="divider"><hr/><span class="divider-icon">✦</span><hr/></div>
+
+<span class="confession">Hơi gượng gạo, nhưng nếu có thể — Tuan muốn quay lại với Linh.
+Để không ai phải bận lòng thêm nữa.
+
+Còn nếu Linh không muốn, Tuan cũng tôn trọng điều đó.</span>
+
+Tuan sẽ cố thay đổi theo cách tốt hơn — không đa nghi, không phức tạp nữa.
+
+Linh cũng hiểu mà, ai mà muốn làm bạn với người mình thật sự thích đâu…
+
+<span class="soft">Vậy nên Tuan chỉ muốn nói vậy thôi — phần còn lại là quyết định của Linh. ♡</span>
+      </div>
+
+      <div class="letter-sign">
+        <div class="sign-text">— Tuan,<br>với đầy sự dũng cảm</div>
+        <div class="sign-dot"></div>
+      </div>
+    </div>
+
+    <!-- Ô trả lời — dành cho Linh -->
+    <div class="reply-section" id="reply-section">
+      <div class="reply-label">Linh muốn nói gì không?</div>
+      <textarea
+        class="reply-textarea"
+        id="replyInput"
+        placeholder="Viết câu trả lời của Linh vào đây nhé…"
+        maxlength="1000"
+      ></textarea>
+      <button class="reply-btn" id="replyBtn">Gửi ✦</button>
+    </div>
+
+    <!-- Panel hiển thị câu trả lời — tồn tại sau khi gửi -->
+    <div id="received-panel">
+      <div class="received-label">Câu trả lời của Linh</div>
+      <div id="receivedList"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /* ══════════════════════════════════════
+     NHẠC NỀN
+  ══════════════════════════════════════ */
+  const audio      = document.getElementById('bg-music');
+  const musicBtn   = document.getElementById('music-btn');
+  const iconPlay   = document.getElementById('icon-play');
+  const iconPause  = document.getElementById('icon-pause');
+  const NOTES      = ['♪','♫','♩','♬'];
+
+  audio.volume = 0.45;
+
+  function setPlaying(playing) {
+    if (playing) {
+      iconPlay.style.display  = 'none';
+      iconPause.style.display = '';
+      musicBtn.classList.add('playing');
+    } else {
+      iconPlay.style.display  = '';
+      iconPause.style.display = 'none';
+      musicBtn.classList.remove('playing');
+    }
+  }
+
+  function spawnNote() {
+    const note = document.createElement('div');
+    note.className = 'music-note';
+    note.textContent = NOTES[Math.floor(Math.random() * NOTES.length)];
+    note.style.right = (1.2 + Math.random() * 1.5) + 'rem';
+    document.body.appendChild(note);
+    setTimeout(() => note.remove(), 2500);
+  }
+
+  /* Spawn note mỗi 2.5s khi đang phát */
+  let noteInterval = null;
+
+  musicBtn.addEventListener('click', () => {
+    if (audio.paused) {
+      audio.play().then(() => {
+        setPlaying(true);
+        noteInterval = setInterval(spawnNote, 2500);
+        spawnNote();
+      }).catch(() => {});
+    } else {
+      audio.pause();
+      setPlaying(false);
+      clearInterval(noteInterval);
+    }
+  });
+
+  /* Tự phát khi bấm nút mở thư (nếu trình duyệt cho phép) */
+  document.getElementById('btnOpen').addEventListener('click', () => {
+    audio.play().then(() => {
+      setPlaying(true);
+      noteInterval = setInterval(spawnNote, 2500);
+    }).catch(() => { /* trình duyệt chặn autoplay, user tự bấm nút nhạc */ });
+  }, { once: true });
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 100; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 1.8 + 0.4;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%; top:${Math.random()*100}%;
+      --d:${(Math.random()*4+2).toFixed(1)}s;
+      animation-delay:${(Math.random()*5).toFixed(1)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  /* ══════════════════════════════════════
+     PETALS
+  ══════════════════════════════════════ */
+  const petalWrap = document.getElementById('petal-wrap');
+  const PETALS = ['🌸','🌹','✿','❀','🌷'];
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = PETALS[Math.floor(Math.random() * PETALS.length)];
+    const dur = 12 + Math.random() * 16;
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      font-size:${0.7 + Math.random()*0.8}rem;
+      animation-duration:${dur.toFixed(1)}s;
+      animation-delay:${(Math.random()*dur).toFixed(1)}s;
+    `;
+    petalWrap.appendChild(p);
+  }
+
+  /* ══════════════════════════════════════
+     TODAY DATE
+  ══════════════════════════════════════ */
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('vi-VN', {
+    day: 'numeric', month: 'long', year: 'numeric'
+  });
+
+  /* ══════════════════════════════════════
+     STORAGE KEY
+  ══════════════════════════════════════ */
+  const STORAGE_KEY = 'linh_reply_to_tuan';
+  const MAX_REPLIES = 2;
+
+  /* ══════════════════════════════════════
+     ĐỌC DỮ LIỆU TỪ LOCALSTORAGE
+     Trả về mảng các reply đã gửi
+  ══════════════════════════════════════ */
+  function getSavedReplies() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      return Array.isArray(data) ? data : [];
+    } catch(e) { return []; }
+  }
+
+  /* ══════════════════════════════════════
+     RENDER PANEL CÂU TRẢ LỜI
+     Hiển thị tất cả replies đã có
+  ══════════════════════════════════════ */
+  function renderReplyPanel(replies) {
+    if (!replies.length) return;
+
+    const panel   = document.getElementById('received-panel');
+    const listEl  = document.getElementById('receivedList');
+    const labels  = ['Tin nhắn đầu tiên', 'Tin nhắn thứ hai'];
+
+    listEl.innerHTML = '';
+    replies.forEach((item, i) => {
+      const bubble = document.createElement('div');
+      bubble.className = 'reply-bubble';
+      bubble.innerHTML = `
+        <div class="reply-bubble-num">${labels[i] || 'Tin nhắn ' + (i+1)}</div>
+        <div class="reply-bubble-text">${escapeHtml(item.message)}</div>
+        <div class="reply-bubble-time">Gửi lúc ${new Date(item.timestamp).toLocaleString('vi-VN')}</div>
+      `;
+      listEl.appendChild(bubble);
+    });
+
+    panel.classList.add('visible');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /* ══════════════════════════════════════
+     CẬP NHẬT TRẠNG THÁI Ô NHẬP
+     Dựa vào số reply đã gửi
+  ══════════════════════════════════════ */
+  function updateReplySection(replies) {
+    const rs    = document.getElementById('reply-section');
+    const btn   = document.getElementById('replyBtn');
+    const label = document.querySelector('.reply-label');
+    const input = document.getElementById('replyInput');
+
+    if (replies.length === 0) {
+      /* Chưa gửi lần nào — hiển thị bình thường */
+      rs.style.display = '';
+    } else if (replies.length === 1) {
+      /* Đã gửi 1 lần — cho phép gửi thêm 1 lần nữa */
+      rs.style.display = '';
+      rs.style.opacity = '1';
+      label.textContent = 'Linh muốn nói thêm gì không?';
+      input.placeholder = 'Còn điều gì nữa không Linh…';
+      btn.disabled = false;
+      btn.textContent = 'Gửi thêm ✦';
+    } else {
+      /* Đã gửi 2 lần — ẩn ô nhập */
+      rs.style.display = 'none';
+    }
+  }
+
+  /* ══════════════════════════════════════
+     LOAD KHI TRANG MỚI MỞ
+  ══════════════════════════════════════ */
+  function loadSavedReply() {
+    const replies = getSavedReplies();
+    if (!replies.length) return;
+    renderReplyPanel(replies);
+    updateReplySection(replies);
+  }
+
+  /* ══════════════════════════════════════
+     TOAST THÔNG BÁO
+  ══════════════════════════════════════ */
+  function showToast(msg, type) {
+    const old = document.getElementById('toast');
+    if (old) old.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'toast';
+
+    const colors = {
+      ok:   { bg: 'rgba(16,30,22,0.97)', border: 'rgba(110,231,183,0.45)', text: '#6ee7b7', icon: '♡' },
+      err:  { bg: 'rgba(30,14,14,0.97)', border: 'rgba(248,113,113,0.45)', text: '#f87171', icon: '✕' },
+      info: { bg: 'rgba(18,16,30,0.97)', border: 'rgba(176,159,216,0.45)', text: '#c4b5fd', icon: '✦' },
+    };
+    const c = colors[type] || colors.info;
+
+    toast.style.cssText = `
+      position: fixed;
+      top: 1.6rem; left: 50%; transform: translateX(-50%) translateY(-20px);
+      z-index: 200;
+      background: ${c.bg};
+      border: 1px solid ${c.border};
+      border-radius: 999px;
+      padding: 0.65rem 1.5rem;
+      display: flex; align-items: center; gap: 0.6rem;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.88rem; color: ${c.text};
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      white-space: nowrap;
+      backdrop-filter: blur(12px);
+    `;
+    toast.innerHTML = `<span style="font-size:0.95rem">${c.icon}</span> ${msg}`;
+    document.body.appendChild(toast);
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+    }));
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(-50%) translateY(-16px)';
+      setTimeout(() => toast.remove(), 350);
+    }, 3500);
+  }
+
+  /* ══════════════════════════════════════
+     KIỂM TRA KHI TRANG LOAD
+  ══════════════════════════════════════ */
+  (function checkOnLoad() {
+    const replies = getSavedReplies();
+    if (!replies.length) return;
+
+    /* Có reply rồi — bỏ qua intro */
+    document.getElementById('scene-intro').classList.add('out');
+    document.getElementById('scene-main').classList.add('visible');
+    setTimeout(() => {
+      renderReplyPanel(replies);
+      updateReplySection(replies);
+    }, 300);
+  })();
+
+  /* ══════════════════════════════════════
+     INTRO BUTTON
+  ══════════════════════════════════════ */
+  document.getElementById('btnOpen').addEventListener('click', () => {
+    document.getElementById('scene-intro').classList.add('out');
+    document.getElementById('scene-main').classList.add('visible');
+    setTimeout(loadSavedReply, 600);
+  });
+
+  /* ══════════════════════════════════════
+     GỬI REPLY
+  ══════════════════════════════════════ */
+  document.getElementById('replyBtn').addEventListener('click', () => {
+    const input = document.getElementById('replyInput');
+    const text  = input.value.trim();
+
+    if (!text) {
+      showToast('Linh chưa viết gì nè…', 'info');
+      return;
+    }
+
+    const replies = getSavedReplies();
+
+    if (replies.length >= MAX_REPLIES) {
+      showToast('Đã gửi đủ 2 lần rồi nhé ♡', 'info');
+      return;
+    }
+
+    /* Thêm reply mới vào mảng */
+    replies.push({ message: text, timestamp: Date.now() });
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(replies));
+    } catch(e) {
+      showToast('Không lưu được — thử lại nhé.', 'err');
+      return;
+    }
+
+    input.value = '';
+
+    const isSecond = replies.length === MAX_REPLIES;
+    showToast(isSecond ? 'Đã gửi xong rồi nhé ♡' : 'Đã gửi ✦ Linh có thể nhắn thêm 1 lần nữa', 'ok');
+
+    /* Cập nhật hiển thị */
+    renderReplyPanel(replies);
+    updateReplySection(replies);
+
+    const panel = document.getElementById('received-panel');
+    setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+  });
+</script>
+</body>
+</html>
