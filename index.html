@@ -454,7 +454,7 @@ Tuan không hứa hoàn hảo — chỉ hứa sẽ cố hơn. Cái đa nghi, cá
 
 Linh cũng hiểu mà, ai mà muốn làm bạn với người mình thật sự thích đâu…
 
-<span class="soft">Vậy nên Tuan chỉ muốn nói vậy thôi. Dù Linh trả lời gì, Tuan cũng không hối hận vì đã nói. Còn lại là quyết định của Linh — Tuan chờ, không giục. ♡</span>
+<span class="soft">Vậy nên Tuan chỉ muốn nói vậy thôi. Dù Linh trả lời gì, Tuan cũng không hối hận vì đã nói. Còn lại là quyết định của Linh — Tuan chờ. ♡</span>
       </div>
 
       <div class="letter-sign">
@@ -472,7 +472,7 @@ Linh cũng hiểu mà, ai mà muốn làm bạn với người mình thật sự
         placeholder="Viết câu trả lời của Linh vào đây nhé…"
         maxlength="1000"
       ></textarea>
-      <button class="reply-btn" id="replyBtn">Gửi ✦</button>
+      <button class="reply-btn" id="replyBtn">Gửi</button>
     </div>
 
     <!-- Panel hiển thị câu trả lời — tồn tại sau khi gửi -->
@@ -560,7 +560,7 @@ Linh cũng hiểu mà, ai mà muốn làm bạn với người mình thật sự
   ══════════════════════════════════════ */
   const petalWrap = document.getElementById('petal-wrap');
   const PETALS = ['🌸','🌹','✿','❀','🌷'];
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 1000; i++) {
     const p = document.createElement('div');
     p.className = 'petal';
     p.textContent = PETALS[Math.floor(Math.random() * PETALS.length)];
